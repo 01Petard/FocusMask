@@ -5,7 +5,6 @@ coverage/
 .DS_Store
 *.log
 
-
 HELP.md
 target/
 !.mvn/wrapper/maven-wrapper.jar
@@ -31,8 +30,6 @@ logs
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/
-/node_modules
-/dist/
 /nbdist/
 /.nb-gradle/
 build/
@@ -45,3 +42,46 @@ build/
 .opencode
 .claude
 doc/superpowers
+
+.env*
+.pnpm-store
+dist-ssr
+*.local
+.eslintcache
+.stylelintcache
+report.html
+#*.docx
+local_docs
+local_data
+vite.config.*.timestamp*
+
+# Claude Code 本地配置
+.claude/settings.local.json
+.superpowers
+
+# Git worktrees
+.worktrees
+
+yarn.lock
+npm-debug.log*
+.pnpm-error.log*
+.pnpm-debug.log
+tests/**/coverage/
+
+# Editor directories and files
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+tsconfig.tsbuildinfo
+.claw
+openspec
+
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+.impeccable
+output
+
+.openidea
+.codebuddy
+.workbuddy
