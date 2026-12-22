@@ -2,7 +2,7 @@
 
 **简体中文** · [English](PRODUCT.en.md)
 
-FocusMask 0.1.2 面向 Chrome / Edge Manifest V3，完成「授权网站 → 配置模式 → 隐藏或模糊 → 保存规则 → 再次访问应用 → 随时恢复」的本地使用闭环。
+FocusMask 1.0.0 面向 Chrome / Edge Manifest V3，完成「授权网站 → 配置模式 → 隐藏或模糊 → 保存规则 → 再次访问应用 → 随时恢复」的本地使用闭环。
 
 ## 三种模式
 

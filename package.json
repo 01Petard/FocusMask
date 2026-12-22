@@ -1,6 +1,6 @@
 {
   "name": "focusmask",
-  "version": "0.1.2",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Personal, local-only visual controls for the web",

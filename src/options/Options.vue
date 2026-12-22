@@ -1,5 +1,12 @@
 <script setup lang="ts">
+/**
+ * [INPUT]: 扩展消息、权限和共享操作状态。
+ * [OUTPUT]: 网站规则和全局偏好。
+ * [POS]: Options 视图。
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { useAction } from '../shared/useAction';
 import ModeSwitch from '../shared/ModeSwitch.vue';
 import CustomSelect from '../shared/CustomSelect.vue';
 import { send } from '../shared/bridge';
@@ -12,7 +19,7 @@ const timingFields = [ { key: 'revealDurationMs', label: 'revealDuration' }, { k
 const revealOptions = computed(() => [{ value: 'click', label: t('triggerClick') }, { value: 'hover', label: `${t('triggerHover')} · ${snapshot.value?.global.hoverDelayMs ?? defaultGlobal.hoverDelayMs}ms` }]);
 const { t, language, languageOptions } = useLanguage();
 const snapshot = ref<Snapshot | null>(null); const selected = ref(''); const url = ref(''); const preProtect = ref(false);
-const busy = ref(false); const error = ref(''); const notice = ref(false); const shortcut = ref(''); const access = ref<Record<string, boolean>>({});
+const shortcut = ref(''); const access = ref<Record<string, boolean>>({});
 const site = computed(() => snapshot.value?.sites.find(s => s.origin === selected.value));
 const modes: { key: Mode; text: 'clean' | 'media' | 'privacy'; help: 'cleanHelp' | 'mediaHelp' | 'privacyHelp' }[] = [{ key: 'cleanEnabled', text: 'clean', help: 'cleanHelp' }, { key: 'mediaEnabled', text: 'media', help: 'mediaHelp' }, { key: 'privacyEnabled', text: 'privacy', help: 'privacyHelp' }];
 async function refresh() {
@@ -25,16 +32,12 @@ async function refresh() {
   access.value = permissions;
   shortcut.value = (await chrome.commands.getAll()).find(c => c.name === 'quick-protect')?.shortcut ?? '';
 }
-async function action(operation: () => Promise<void>) {
-  if (busy.value) return;
-  busy.value = true; error.value = ''; notice.value = false;
-  try { await operation(); await refresh(); notice.value = true; }
-  catch (e) { error.value = e instanceof Error ? e.message : t('page-unavailable'); }
-  finally { busy.value = false; }
-}
+const { action, busy, error, notice } = useAction(refresh, () => t('page-unavailable'));
+const pendingRule = ref('');
+const urlError = ref(false);
 function add() {
   let origin: string;
-  try { origin = normalizeOrigin(url.value); } catch { error.value = t('unsupported'); return; }
+  try { origin = normalizeOrigin(url.value); } catch { urlError.value = true; return; }
   const grant = chrome.permissions.request({ origins: [permissionPattern(origin)] });
   void action(async () => {
     if (!await grant) throw new Error(t('denied'));
@@ -51,7 +54,7 @@ function grant() {
 function patch(key: 'enabled' | Mode, enabled: boolean) { if (site.value) void action(async () => { await send({ type: 'site', origin: selected.value, patch: { [key]: enabled } }); }); }
 function updateRule(id: string, enabled?: boolean, remove = false) { void action(async () => { await send({ type: 'rule-update', origin: selected.value, id, enabled, remove }); }); }
 function removeSite() {
-  if (!window.confirm(t('deleteConfirm'))) return;
+  if (!window.confirm([selected.value, t('deleteConfirm')].join('\n'))) return;
   void action(async () => { await send({ type: 'delete-site', origin: selected.value }); });
 }
 function openShortcuts() {
@@ -75,23 +78,36 @@ onUnmounted(() => { if (typeof chrome !== 'undefined' && chrome.storage) chrome.
   <main class="settings-shell">
     <header class="settings-header"><div class="brand"><img src="/icons/48.png" width="42" height="42" alt=""><div><strong>FocusMask</strong><p>{{ t('tagline') }}</p></div></div><span class="version">v{{ VERSION }}</span></header>
     <div v-if="error" class="message error" role="alert">{{ error }}</div>
-    <div class="save-status" role="status">{{ busy ? t('working') : notice ? t('saved') : '' }}</div>
+    <div v-if="busy || notice" class="save-status" role="status">{{ busy ? t('working') : notice ? t('saved') : '' }}</div>
     <template v-if="snapshot">
       <section aria-labelledby="websites-heading">
         <div class="section-heading"><h1 id="websites-heading">{{ t('websites') }}</h1><span>{{ snapshot.sites.length }}</span></div>
         <p class="section-intro">{{ t('websiteIntro') }}</p>
-        <form class="add-site" @submit.prevent="add"><label class="sr-only" for="website-url">{{ t('siteUrl') }}</label><input id="website-url" v-model="url" type="url" placeholder="https://example.com" required :disabled="busy"><button class="primary" type="submit" :disabled="busy || !url.trim()">{{ t('add') }}</button><label class="preprotect"><input v-model="preProtect" type="checkbox" :disabled="busy">{{ t('addProtect') }}</label></form>
+        <form class="add-site" @submit.prevent="add"><label class="sr-only" for="website-url">{{ t('siteUrl') }}</label><input id="website-url" v-model="url" :aria-invalid="!!urlError" aria-describedby="url-error" @input="urlError = false" type="url" placeholder="https://example.com" required :disabled="busy"><button class="primary" type="submit" :disabled="busy || !url.trim()">{{ t('add') }}</button><span v-if="urlError" id="url-error" role="alert" class="danger">{{ t('unsupported') }}</span><label class="preprotect"><input v-model="preProtect" type="checkbox" :disabled="busy">{{ t('addProtect') }}</label></form>
         <div v-if="!snapshot.sites.length" class="empty-state"><h2>{{ t('empty') }}</h2><p>{{ t('emptyHelp') }}</p></div>
         <div v-else class="website-workspace">
-          <nav class="website-list" :aria-label="t('websites')"><button v-for="saved in snapshot.sites" :key="saved.origin" class="website-item" :class="{ selected: selected === saved.origin }" :aria-current="selected === saved.origin ? 'true' : undefined" @click="selected = saved.origin"><span>{{ saved.origin }}</span><small>{{ !access[saved.origin] ? t('unauthorized') : saved.enabled && snapshot.global.enabled ? t('active') : t('off') }} · {{ saved.rules.length }} {{ t('rules') }}</small></button></nav>
+          <nav class="website-list" :aria-label="t('websites')"><button v-for="saved in snapshot.sites" :key="saved.origin" class="website-item" :class="{ selected: selected === saved.origin }" :aria-current="selected === saved.origin ? 'true' : undefined" @click="pendingRule = ''; selected = saved.origin"><span>{{ saved.origin }}</span><small>{{ !access[saved.origin] ? t('unauthorized') : saved.enabled && snapshot.global.enabled ? t('active') : t('off') }} · {{ saved.rules.length }} {{ t('rules') }}</small></button></nav>
           <section v-if="site" class="website-detail" :aria-label="site.origin">
             <h2>{{ site.origin }}</h2>
             <div v-if="!access[site.origin]" class="message">{{ t('revoked') }}<button @click="grant">{{ t('grant') }}</button></div>
             <ModeSwitch :label="t('siteEnabled')" :checked="site.enabled" :disabled="busy || !access[site.origin]" @change="patch('enabled', $event)" />
-            <div class="detail-modes"><ModeSwitch v-for="mode in modes" :key="mode.key" :label="t(mode.text)" :help="t(mode.help)" :checked="site[mode.key]" :disabled="busy || !access[site.origin]" @change="patch(mode.key, $event)" /></div>
+            <div class="detail-modes"><ModeSwitch v-for="mode in modes" :key="mode.key" :icon="mode.text" :label="t(mode.text)" :help="t(mode.help)" :checked="site[mode.key]" :disabled="busy || !access[site.origin]" @change="patch(mode.key, $event)" /></div>
             <div class="rules-heading"><h3>{{ t('rules') }} <span>{{ site.rules.length }}</span></h3><button class="text-button" :disabled="busy || !access[site.origin]" @click="patch('cleanEnabled', false)">{{ t('restoreElements') }}</button></div>
             <p v-if="!site.rules.length" class="muted">{{ t('noRules') }}</p>
-            <ul v-else class="rule-list"><li v-for="rule in site.rules" :key="rule.id"><label><input type="checkbox" :checked="rule.enabled" :disabled="busy" :aria-label="`${t('enabled')}: ${rule.selector}`" @change="updateRule(rule.id, ($event.target as HTMLInputElement).checked)"><code>{{ rule.selector }}</code></label><button class="text-button danger" :disabled="busy" @click="updateRule(rule.id, undefined, true)">{{ t('delete') }}</button></li></ul>
+            <ul v-else class="rule-list">
+              <li v-for="rule in site.rules" :key="rule.id" @keydown.esc="pendingRule = ''">
+                <label>
+                  <input type="checkbox" :checked="rule.enabled" :disabled="busy" :aria-label="`${t('enabled')}: ${rule.selector}`" @change="updateRule(rule.id, ($event.target as HTMLInputElement).checked)">
+                  <code>{{ rule.selector }}</code>
+                </label>
+                <button v-if="pendingRule !== rule.id" class="text-button danger" :disabled="busy" @click="pendingRule = rule.id">{{ t('delete') }}</button>
+                <div v-else class="rule-confirm">
+                  <span role="alert">{{ t('deleteRule') }}</span>
+                  <button @click="pendingRule = ''">{{ t('cancel') }}</button>
+                  <button class="danger" :disabled="busy" @click="pendingRule = ''; updateRule(rule.id, undefined, true)">{{ t('delete') }}</button>
+                </div>
+              </li>
+            </ul>
             <div class="site-actions"><button :disabled="busy || !access[site.origin]" @click="patch('enabled', false)">{{ t('restore') }}</button><button class="text-button danger" :disabled="busy" @click="removeSite">{{ t('deleteSite') }}</button></div>
           </section>
         </div>

@@ -1,5 +1,12 @@
 <script setup lang="ts">
+/**
+ * [INPUT]: 扩展消息、权限和共享操作状态。
+ * [OUTPUT]: 当前网站授权和快捷操作。
+ * [POS]: Popup 视图。
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { useAction } from '../shared/useAction';
 import ModeSwitch from '../shared/ModeSwitch.vue';
 import CustomSelect from '../shared/CustomSelect.vue';
 import { send } from '../shared/bridge';
@@ -8,7 +15,7 @@ import { normalizeOrigin, permissionPattern } from '../shared/origin';
 import { defaultSite, type LanguagePreference, type Mode, type PageState, type Snapshot } from '../shared/types';
 const { t, language, languageOptions } = useLanguage();
 const snapshot = ref<Snapshot | null>(null);
-const origin = ref(''); const tabId = ref<number>(); const allowed = ref(false); const busy = ref(false); const error = ref(''); const notice = ref(false);
+const origin = ref(''); const tabId = ref<number>(); const allowed = ref(false);
 const page = ref<PageState | null>(null);
 const site = computed(() => snapshot.value?.sites.find(s => s.origin === origin.value) ?? defaultSite(origin.value));
 const modes: { key: Mode; text: 'clean' | 'media' | 'privacy'; help: 'cleanPopupHelp' | 'mediaPopupHelp' | 'privacyPopupHelp' }[] = [
@@ -20,7 +27,7 @@ async function refresh() {
   const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
   tabId.value = tabs[0]?.id;
   try { origin.value = normalizeOrigin(tabs[0]?.url ?? ''); } catch { origin.value = ''; }
-  allowed.value = false; page.value = null;
+  if (!origin.value) { allowed.value = false; page.value = null; }
   if (origin.value) {
     allowed.value = await chrome.permissions.contains({ origins: [permissionPattern(origin.value)] });
     if (snapshot.value.global.enabled && tabId.value) {
@@ -28,13 +35,7 @@ async function refresh() {
     }
   }
 }
-async function action(operation: () => Promise<void>) {
-  if (busy.value) return;
-  busy.value = true; error.value = ''; notice.value = false;
-  try { await operation(); await refresh(); notice.value = true; }
-  catch (e) { error.value = e instanceof Error ? e.message : t('page-unavailable'); }
-  finally { busy.value = false; }
-}
+const { action, busy, error, notice } = useAction(refresh, () => t('page-unavailable'));
 function authorize() {
   // Invoke the browser permission prompt directly in the click gesture.
   const grant = chrome.permissions.request({ origins: [permissionPattern(origin.value)] });
@@ -71,7 +72,7 @@ onUnmounted(() => { if (typeof chrome !== 'undefined' && chrome.storage) chrome.
     </header>
     <section v-if="origin" class="site-heading">
       <span class="site-caption">{{ t('siteSettings') }}</span><span class="site-origin">{{ origin }}</span>
-      <span class="status"><span class="status-dot" :class="{ on: allowed && snapshot?.global.enabled && site.enabled }" />{{ !snapshot?.global.enabled ? t('off') : allowed ? t('authorized') : t('unauthorized') }}</span>
+      <span class="status"><span class="status-dot" :class="{ on: allowed && snapshot?.global.enabled && site.enabled }" />{{ !snapshot?.global.enabled ? t('off') : !allowed ? t('unauthorized') : site.enabled ? t('active') : t('off') }}</span>
     </section>
     <div v-if="!snapshot && !error" class="message" role="status">{{ t('loading') }}</div>
     <div v-if="error" role="alert" class="message error">{{ error }}</div>
@@ -85,10 +86,10 @@ onUnmounted(() => { if (typeof chrome !== 'undefined' && chrome.storage) chrome.
         <template v-if="origin">
           <button v-if="!allowed" class="primary full" :disabled="busy" @click="authorize">{{ t('enableSite') }}</button>
           <ModeSwitch v-if="allowed && !site.enabled" :label="t('siteEnabled')" :checked="false" :disabled="busy" @change="action(async () => { await send({ type: 'site', origin, patch: { enabled: $event } }); })" />
-          <div class="modes"><ModeSwitch v-for="mode in modes" :key="mode.key" :label="t(mode.text)" :help="t(mode.help)" :checked="site[mode.key]" :disabled="busy || !allowed || !site.enabled" @change="toggle(mode.key, $event)" /></div>
+          <div class="modes"><ModeSwitch v-for="mode in modes" :key="mode.key" :icon="mode.text" :label="t(mode.text)" :help="t(mode.help)" :checked="site[mode.key]" :disabled="busy || !allowed || !site.enabled" @change="toggle(mode.key, $event)" /></div>
           <div class="popup-actions">
-            <button class="primary quick-action" :disabled="busy" @click="command('toggle-protect')"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2 3 5v5c0 4 7 8 7 8s7-4 7-8V5l-7-3Z" stroke="currentColor" stroke-width="1.4" /><path d="M7 10h6" stroke="currentColor" stroke-width="1.4" /></svg>{{ t(page?.protectionEnabled ? 'disableProtect' : 'protect') }}</button>
-            <button :disabled="busy || !allowed || !site.enabled || page?.protected" @click="command('pick')">{{ t('pick') }}</button>
+            <button :class="{ primary: allowed }" class="quick-action" :disabled="busy" @click="command('toggle-protect')"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2 3 5v5c0 4 7 8 7 8s7-4 7-8V5l-7-3Z" stroke="currentColor" stroke-width="1.4" /><path d="M7 10h6" stroke="currentColor" stroke-width="1.4" /></svg>{{ t(page?.protectionEnabled ? 'disableProtect' : 'protect') }}</button>
+            <button class="quick-action" :disabled="busy || !allowed || !site.enabled || page?.protected" @click="command('pick')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 14 6-6 2-2 6Z M11 11l6 6"/></svg>{{ t('pick') }}</button>
             <button v-if="page?.protected" :disabled="busy" @click="command('unlock')">{{ t('unlock') }}</button>
           </div>
         </template>

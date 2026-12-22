@@ -1,3 +1,9 @@
+/**
+ * [INPUT]: 浏览器语言和用户语言偏好。
+ * [OUTPUT]: 中英文文案、语言订阅和错误翻译。
+ * [POS]: 页面与内容脚本共用的本地化入口。
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 import type { LanguagePreference } from './types';
 const en = {
   language: 'Language', languageAuto: 'Follow browser', languageHelp: 'Chinese browser languages use simplified Chinese; all others use English.', currentPage: 'Current page', unsupportedTitle: 'This page cannot be modified', supportedHint: 'Open a website to get started', privacyNote: 'Local rules only.', cleanPopupHelp: 'Hide elements matched by saved rules.', mediaPopupHelp: 'Click or hover to reveal.', privacyPopupHelp: 'Temporarily reveal the page.',
@@ -12,7 +18,7 @@ const en = {
   websites: 'Websites', general: 'General', addSite: 'Add website', siteUrl: 'Website URL', addProtect: 'Protect on every visit', add: 'Authorize & add',
   empty: 'Your websites, your rules.', emptyHelp: 'Enable a website from the toolbar, or add one here before your next visit.',
   siteEnabled: 'Apply saved settings', restore: 'Restore website', restoreElements: 'Restore all elements', deleteSite: 'Delete website & revoke access',
-  deleteConfirm: 'Delete this website and all its rules, and revoke its access?', delete: 'Delete', enabled: 'Enabled', noRules: 'No hidden elements yet. Select an element from the toolbar to create a rule.',
+  deleteRule: 'Delete this rule?', deleteConfirm: 'Permanently delete this website and all its rules, and revoke access? This cannot be undone.', delete: 'Delete', enabled: 'Enabled', noRules: 'No hidden elements yet. Select an element from the toolbar to create a rule.',
   global: 'Enable FocusMask', globalHelp: 'Pausing restores every page and keeps your saved rules.', shortcuts: 'Quick protection', configureShortcut: 'Configure shortcut', unassigned: 'Not assigned — configure in your browser',
   localOnly: 'Everything stays on your device.', privacyStatement: 'Rules are stored locally. No browsing logs, page uploads, accounts or third-party services.',
   version: 'Version', pickInstruction: 'Choose an element to hide', cancel: 'Cancel', back: 'Choose another', saveRule: 'Save rule', matched: 'Matching elements', unstable: 'This structural rule may stop matching if the page layout changes.',
@@ -39,7 +45,7 @@ const zh: Record<keyof typeof en, string> = {
   websites: '网站管理', general: '通用设置', addSite: '添加网站', siteUrl: '网站网址', addProtect: '每次访问时保护整页', add: '授权并添加',
   empty: '你的网页，你的规则。', emptyHelp: '从工具栏启用当前网站，或在这里提前添加网站。',
   siteEnabled: '应用已保存配置', restore: '恢复网站全部视觉修改', restoreElements: '恢复全部元素', deleteSite: '删除网站并撤销授权',
-  deleteConfirm: '删除此网站和全部规则，并撤销访问权限？', delete: '删除', enabled: '启用', noRules: '还没有隐藏规则。从工具栏选择网页元素即可创建。',
+  deleteRule: '删除这条规则？', deleteConfirm: '将删除此网站和全部规则，并撤销访问权限。此操作无法撤销，确认删除？', delete: '删除', enabled: '启用', noRules: '还没有隐藏规则。从工具栏选择网页元素即可创建。',
   global: '启用 FocusMask', globalHelp: '暂停后恢复所有页面，并保留已保存的规则。', shortcuts: '快速遮挡', configureShortcut: '配置快捷键', unassigned: '未绑定，请在浏览器中配置',
   localOnly: '所有配置都留在你的设备上。', privacyStatement: '规则仅保存在本地。不记录浏览日志，不上传页面，不需要账号或第三方服务。',
   version: '版本', pickInstruction: '选择要隐藏的元素', cancel: '取消', back: '返回选择', saveRule: '保存规则', matched: '匹配元素数量', unstable: '此规则依赖页面结构，布局变化后可能失效。',

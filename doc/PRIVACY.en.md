@@ -2,7 +2,7 @@
 
 [简体中文](PRIVACY.md) · **English**
 
-Applies to FocusMask 0.1.2. The extension has no accounts, backend, cloud sync, telemetry or analytics, and does not call third-party services.
+Applies to FocusMask 1.0.0. The extension has no accounts, backend, cloud sync, telemetry or analytics, and does not call third-party services.
 
 ## Local data
 

@@ -2,7 +2,7 @@
 
 [简体中文](PRODUCT.md) · **English**
 
-FocusMask 0.1.2 targets Chrome / Edge Manifest V3, covering website authorization, mode configuration, hiding or blur, saved rules, automatic reapplication and restoration with local data.
+FocusMask 1.0.0 targets Chrome / Edge Manifest V3, covering website authorization, mode configuration, hiding or blur, saved rules, automatic reapplication and restoration with local data.
 
 ## Three modes
 
