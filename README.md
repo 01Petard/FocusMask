@@ -4,7 +4,7 @@
   <p><strong>把干扰藏起来，把注意力留给自己。</strong></p>
   <p>Chrome / Edge 网页视觉控制扩展。隐藏元素、模糊媒体、临时遮住整页，配置与规则只保存在本地。</p>
   <p>
-    <img src="https://img.shields.io/badge/version-1.0.0-7c3aed" alt="版本 1.0.0">
+    <img src="https://img.shields.io/badge/version-1.1.0-7c3aed" alt="版本 1.1.0">
     <img src="https://img.shields.io/badge/Vue-3-42b883" alt="Vue 3">
     <img src="https://img.shields.io/badge/Manifest-V3-4285f4" alt="Manifest V3">
     <img src="https://img.shields.io/badge/data-local_only-0ea5e9" alt="数据仅本地保存">
@@ -32,7 +32,9 @@
 | 本地保存 | 网站配置、规则和语言偏好保存在浏览器本地 |
 | 中英文界面 | 跟随浏览器，也可在小窗和设置页手动切换 |
 
-当前版本 **1.0.0**。浏览器语言为简中或繁中时默认使用简体中文，其他语言使用英语。
+当前版本 **1.1.0**。弹窗和设置页可选择浅色、深色或自动跟随系统（默认）。显示模式同步到网页内的扩展控件，不改变网站配色。
+
+浏览器语言为简中或繁中时默认使用简体中文，其他语言使用英语。
 
 ## 安装与更新
 
@@ -46,7 +48,7 @@
 2. 打开 `chrome://extensions` 或 `edge://extensions`，开启开发者模式，选择「加载已解压的扩展」，加载本项目的 `dist` 目录。
 3. 已安装版本更新后，先在扩展管理页点击 FocusMask 的「重新加载」，再刷新原有网页。**只刷新设置页不会更新后台或原有网页脚本。**配置和规则会保留。
 
-发布包通过 `pnpm run package` 生成，路径为 `release/focusmask-1.0.0.zip`。本项目不会自动上传商店或发布。
+发布包通过 `pnpm run package` 生成，路径为 `release/focusmask-1.1.0.zip`。本项目不会自动上传商店或发布。
 
 ## 从当前网页开始
 

@@ -2,11 +2,11 @@
 
 [简体中文](PRIVACY.md) · **English**
 
-Applies to FocusMask 1.0.0. The extension has no accounts, backend, cloud sync, telemetry or analytics, and does not call third-party services.
+Applies to FocusMask 1.1.0. The extension has no accounts, backend, cloud sync, telemetry or analytics, and does not call third-party services.
 
 ## Local data
 
-`chrome.storage.local` stores website Origins, mode switches, element selector rules, interface language and timing preferences. Temporary reveal state exists only in the current document's memory. It is not shared across tabs or synced to the cloud.
+`chrome.storage.local` stores website Origins, mode switches, element selector rules, interface language, display mode and timing preferences. Temporary reveal state exists only in the current document's memory. It is not shared across tabs or synced to the cloud.
 
 To apply visual rules, the extension processes the target document's DOM structure, element positions and media dimensions. It does not read passwords or form input values, record full HTML or browsing logs/history, or upload pages or rules.
 

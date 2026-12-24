@@ -2,7 +2,7 @@
 
 [简体中文](PRODUCT.md) · **English**
 
-FocusMask 1.0.0 targets Chrome / Edge Manifest V3, covering website authorization, mode configuration, hiding or blur, saved rules, automatic reapplication and restoration with local data.
+FocusMask 1.1.0 targets Chrome / Edge Manifest V3, covering website authorization, mode configuration, hiding or blur, saved rules, automatic reapplication and restoration with local data.
 
 ## Three modes
 
@@ -19,6 +19,9 @@ All three modes start disabled on a new website. Authorization alone does not mo
 - Website restoration disables the website; element restoration disables filtering. Both retain rules. Deleting a website removes settings and rules and handles corresponding authorization.
 
 ## Settings and language
+
+
+Choose Light, Dark or Follow system (default) in the popup or settings. This also updates in-page extension controls without changing website colors.
 
 Settings use normalized exact Origins, including scheme, host and effective port. The background serializes writes and queries browser permissions directly.
 

@@ -1,4 +1,10 @@
-import { defaultGlobal, defaultSite, timingLimits, type GlobalConfig, type Preferences, type RevealTrigger, type SiteConfig } from '../shared/types';
+/**
+ * [INPUT]: 本地存储、共享配置默认值和来源校验。
+ * [OUTPUT]: ConfigStore 校验配置并串行写入偏好和网站规则。
+ * [POS]: 后台消息与本地存储之间的配置层。
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+import { defaultGlobal, defaultSite, displayModes, timingLimits, type GlobalConfig, type Preferences, type RevealTrigger, type SiteConfig } from '../shared/types';
 import { normalizeOrigin } from '../shared/origin';
 export interface StorageArea {
   get: () => Promise<Record<string, unknown>>;
@@ -18,6 +24,7 @@ export class ConfigStore {
       const [min, max] = timingLimits[key];
       if (!Number.isInteger(global[key]) || global[key] < min || global[key] > max) throw new Error('config-invalid');
     }
+    if (!displayModes.includes(global.displayMode)) throw new Error('config-invalid');
     const sites: SiteConfig[] = [];
     for (const [key, value] of Object.entries(values)) {
       if (!key.startsWith('focusmask:site:')) continue;
@@ -41,6 +48,10 @@ export class ConfigStore {
   preferences(patch: Preferences) { return this.write(async () => {
     if (!patch || typeof patch !== 'object') throw new Error('request-invalid');
     const global = (await this.read()).global;
+    if (patch.displayMode !== undefined) {
+      if (!displayModes.includes(patch.displayMode)) throw new Error('request-invalid');
+      global.displayMode = patch.displayMode;
+    }
     if (patch.language !== undefined) {
       if (!['auto', 'zh-CN', 'en'].includes(patch.language)) throw new Error('request-invalid');
       global.language = patch.language;

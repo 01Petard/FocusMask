@@ -4,7 +4,10 @@
 
 Make every page yours. FocusMask is a Chrome / Edge extension that hides distracting elements and blurs images, videos or entire pages. Settings and rules stay on your device.
 
-Current version: **1.0.0**. The interface defaults to the browser language. All Chinese browser locales use simplified Chinese; other locales use English. The popup and settings page also offer a manual language choice.
+Current version: **1.1.0**.
+
+Choose Light, Dark or Follow system (default) in the popup or settings. This also updates in-page extension controls without changing website colors.
+The interface defaults to the browser language. All Chinese browser locales use simplified Chinese; other locales use English. The popup and settings page also offer a manual language choice.
 
 ## Install and update
 
@@ -18,7 +21,7 @@ Current version: **1.0.0**. The interface defaults to the browser language. All 
 2. Open `chrome://extensions` or `edge://extensions`, enable developer mode and load this project's `dist` directory as an unpacked extension.
 3. After updating, reload FocusMask in the extension manager, then refresh previously opened webpages. **Refreshing the settings page alone does not replace the background or existing content scripts.** Saved settings and rules are retained.
 
-`pnpm run package` creates `release/focusmask-1.0.0.zip`. It does not upload or publish to any store.
+`pnpm run package` creates `release/focusmask-1.1.0.zip`. It does not upload or publish to any store.
 
 ## Start on a webpage
 

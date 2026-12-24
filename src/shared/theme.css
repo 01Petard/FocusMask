@@ -1,0 +1,50 @@
+/**
+ * [INPUT]: 扩展根节点的实际配色。
+ * [OUTPUT]: 扩展界面和网页内控件共用的颜色变量。
+ * [POS]: 由 app.css 和隔离的 ui.css 引入。
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+:root, :host {
+  --scheme: light;
+  --text: #152d2c;
+  --muted: #566b69;
+  --canvas: #f4f8f7;
+  --surface: #fff;
+  --subtle: #eff4f3;
+  --line: #dce7e4;
+  --border: #bccfcc;
+  --hover: #e6f3ef;
+  --selected: #d8f1e9;
+  --accent: #08695e;
+  --on-accent: #fff;
+  --accent-hover: #045348;
+  --focus: #138578;
+  --danger: #92392f;
+  --track: #91a7a4;
+  --error-bg: #f8e8e3;
+  --toast-bg: #123e38;
+  --veil: #f4f8f722;
+  --caption-bg: #f4f8f7ed;
+}
+:root[data-focusmask-theme="dark"], :host([data-focusmask-theme="dark"]) {
+  --scheme: dark;
+  --text: #e5f2ee;
+  --muted: #acbfba;
+  --canvas: #101918;
+  --surface: #192624;
+  --subtle: #243532;
+  --line: #334744;
+  --border: #526965;
+  --hover: #2c423e;
+  --selected: #17483e;
+  --accent: #76dfc6;
+  --on-accent: #082c25;
+  --accent-hover: #97ecd8;
+  --focus: #64ceb9;
+  --danger: #ffa99d;
+  --track: #607773;
+  --error-bg: #502c29;
+  --toast-bg: #24594f;
+  --veil: #10191855;
+  --caption-bg: #192624f5;
+}

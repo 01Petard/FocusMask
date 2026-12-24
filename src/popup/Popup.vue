@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * [INPUT]: 扩展消息、权限和共享操作状态。
- * [OUTPUT]: 当前网站授权和快捷操作。
+ * [OUTPUT]: 当前网站授权、快捷操作和界面偏好。
  * [POS]: Popup 视图。
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -12,8 +12,8 @@ import CustomSelect from '../shared/CustomSelect.vue';
 import { send } from '../shared/bridge';
 import { useLanguage } from '../shared/useLanguage';
 import { normalizeOrigin, permissionPattern } from '../shared/origin';
-import { defaultSite, type LanguagePreference, type Mode, type PageState, type Snapshot } from '../shared/types';
-const { t, language, languageOptions } = useLanguage();
+import { defaultSite, type DisplayMode, type LanguagePreference, type Mode, type PageState, type Snapshot } from '../shared/types';
+const { t, language, languageOptions, displayOptions } = useLanguage();
 const snapshot = ref<Snapshot | null>(null);
 const origin = ref(''); const tabId = ref<number>(); const allowed = ref(false);
 const page = ref<PageState | null>(null);
@@ -55,6 +55,7 @@ function command(value: 'pick' | 'toggle-protect' | 'unlock') {
   });
 }
 function settings(rules = false) { void chrome.tabs.create({ url: chrome.runtime.getURL(`options/index.html${rules && origin.value ? `#${encodeURIComponent(origin.value)}` : ''}`) }); }
+function updateDisplayMode(value: string) { void action(async () => { await send({ type: 'preferences', patch: { displayMode: value as DisplayMode } }); }); }
 function updateLanguage(value: string) { void action(async () => { await send({ type: 'preferences', patch: { language: value as LanguagePreference } }); }); }
 const changed = () => { if (!busy.value) void refresh().catch(() => undefined); };
 onMounted(() => {
@@ -99,7 +100,12 @@ onUnmounted(() => { if (typeof chrome !== 'undefined' && chrome.storage) chrome.
     <div v-if="busy || notice" class="popup-notice" role="status">{{ busy ? t('working') : notice ? t('saved') : '' }}</div>
     <footer class="popup-bottom">
       <p class="local-note"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="4" y="7" width="8" height="6" rx="1.5" stroke="currentColor" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" /></svg>{{ t('privacyNote') }}</p>
-      <div v-if="snapshot" class="popup-language"><span id="popup-language-label" class="sr-only">{{ t('language') }}</span><CustomSelect id="popup-language" :model-value="language" :options="languageOptions" :disabled="busy" labelledby="popup-language-label" @update:model-value="updateLanguage" /></div>
+      <div v-if="snapshot" class="popup-preferences">
+        <span id="popup-display-label" class="sr-only">{{ t('displayMode') }}</span>
+        <CustomSelect id="popup-display" :model-value="snapshot.global.displayMode" :options="displayOptions" :disabled="busy" labelledby="popup-display-label" @update:model-value="updateDisplayMode" />
+        <span id="popup-language-label" class="sr-only">{{ t('language') }}</span>
+        <CustomSelect id="popup-language" :model-value="language" :options="languageOptions" :disabled="busy" labelledby="popup-language-label" @update:model-value="updateLanguage" />
+      </div>
     </footer>
   </main>
 </template>

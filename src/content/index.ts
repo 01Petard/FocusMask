@@ -1,3 +1,10 @@
+/**
+ * [INPUT]: 后台页面配置、页面命令和隔离样式。
+ * [OUTPUT]: 同步过滤规则、模糊状态与扩展控件的显示偏好。
+ * [POS]: 网页入口，仅在扩展宿主上设置显示模式。
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+import { bindTheme } from '../shared/theme';
 import { PrivacyScreen } from './privacy';
 import { MediaMask } from './media';
 import { ElementPicker } from './picker';
@@ -12,6 +19,7 @@ const scope = globalThis as typeof globalThis & { __focusmaskController?: boolea
 if (!scope.__focusmaskController && document.documentElement && document.contentType === 'text/html') {
   scope.__focusmaskController = true;
   const host = document.createElement('div'); host.setAttribute('data-focusmask-host', ''); document.documentElement.append(host);
+  const applyTheme = bindTheme(host);
   const shadow = host.attachShadow({ mode: 'open' });
   const styles = document.createElement('style'); styles.textContent = uiCss; shadow.append(styles);
   const cleanStyles = document.createElement('style'); document.documentElement.append(cleanStyles);
@@ -43,6 +51,7 @@ if (!scope.__focusmaskController && document.documentElement && document.content
     try {
       const config = await request<{ global: GlobalConfig; site: SiteConfig | null; authorized: boolean }>({ type: 'page-config' });
       if (number !== refreshNumber) return;
+      applyTheme(config.global.displayMode);
       const language = config.global.language ?? 'auto';
       const languageChanged = getLanguage() !== language;
       setLanguage(language, false); host.lang = resolveLanguage(language);

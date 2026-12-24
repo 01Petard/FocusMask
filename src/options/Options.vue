@@ -12,12 +12,12 @@ import CustomSelect from '../shared/CustomSelect.vue';
 import { send } from '../shared/bridge';
 import { useLanguage } from '../shared/useLanguage';
 import { normalizeOrigin, permissionPattern } from '../shared/origin';
-import { defaultGlobal, timingLimits, type LanguagePreference, type Mode, type RevealTrigger, type Snapshot, type TimingConfig } from '../shared/types';
+import { defaultGlobal, timingLimits, type DisplayMode, type LanguagePreference, type Mode, type RevealTrigger, type Snapshot, type TimingConfig } from '../shared/types';
 import { VERSION } from '../shared/version';
 const timingDraft = ref<TimingConfig>({ revealDurationMs: defaultGlobal.revealDurationMs, hoverDelayMs: defaultGlobal.hoverDelayMs, toastDurationMs: defaultGlobal.toastDurationMs, undoDurationMs: defaultGlobal.undoDurationMs, motionDurationMs: defaultGlobal.motionDurationMs }); const timingDirty = ref(false);
 const timingFields = [ { key: 'revealDurationMs', label: 'revealDuration' }, { key: 'hoverDelayMs', label: 'hoverDelay' }, { key: 'toastDurationMs', label: 'toastDuration' }, { key: 'undoDurationMs', label: 'undoDuration' }, { key: 'motionDurationMs', label: 'motionDuration' } ] as const;
 const revealOptions = computed(() => [{ value: 'click', label: t('triggerClick') }, { value: 'hover', label: `${t('triggerHover')} · ${snapshot.value?.global.hoverDelayMs ?? defaultGlobal.hoverDelayMs}ms` }]);
-const { t, language, languageOptions } = useLanguage();
+const { t, language, languageOptions, displayOptions } = useLanguage();
 const snapshot = ref<Snapshot | null>(null); const selected = ref(''); const url = ref(''); const preProtect = ref(false);
 const shortcut = ref(''); const access = ref<Record<string, boolean>>({});
 const site = computed(() => snapshot.value?.sites.find(s => s.origin === selected.value));
@@ -65,6 +65,7 @@ function interaction(value: string) {
   void action(async () => { await send({ type: 'preferences', patch: { revealTrigger: value as RevealTrigger } }); });
 }
 function saveTiming() { void action(async () => { await send({ type: 'preferences', patch: { ...timingDraft.value } }); timingDirty.value = false; }); }
+function updateDisplayMode(value: string) { void action(async () => { await send({ type: 'preferences', patch: { displayMode: value as DisplayMode } }); }); }
 function updateLanguage(value: string) { void action(async () => { await send({ type: 'preferences', patch: { language: value as LanguagePreference } }); }); }
 const changed = () => { if (!busy.value) void refresh().catch(() => undefined); };
 onMounted(() => {
@@ -116,6 +117,10 @@ onUnmounted(() => { if (typeof chrome !== 'undefined' && chrome.storage) chrome.
         <h2 id="general-heading">{{ t('general') }}</h2><p class="section-intro">{{ t('generalIntro') }}</p>
         <div class="general-panel">
           <ModeSwitch :label="t('global')" :help="t('globalHelp')" :checked="snapshot.global.enabled" :disabled="busy" @change="action(async () => { await send({ type: 'global', enabled: $event }); })" />
+          <div class="interaction-row">
+            <div><strong id="display-label">{{ t('displayMode') }}</strong><p>{{ t('displayHelp') }}</p></div>
+            <CustomSelect id="display-select" :model-value="snapshot.global.displayMode" :options="displayOptions" :disabled="busy" labelledby="display-label" @update:model-value="updateDisplayMode" />
+          </div>
           <div class="interaction-row"><div><strong id="language-label">{{ t('language') }}</strong><p>{{ t('languageHelp') }}</p></div><CustomSelect id="language-select" :model-value="language" :options="languageOptions" :disabled="busy" labelledby="language-label" @update:model-value="updateLanguage" /></div>
           <div class="interaction-row"><div><strong id="reveal-trigger-label">{{ t('revealTrigger') }}</strong><p>{{ t('revealHelp') }}</p></div><CustomSelect id="reveal-trigger" :model-value="snapshot.global.revealTrigger" :options="revealOptions" :disabled="busy" labelledby="reveal-trigger-label" @update:model-value="interaction" /></div>
           <form class="timing-form" @submit.prevent="saveTiming"><h3>{{ t('timing') }}</h3><p>{{ t('timingHelp') }}</p><div class="timing-grid"><label v-for="field in timingFields" :key="field.key" :for="field.key"><span>{{ t(field.label) }}</span><span class="timing-input"><input :id="field.key" v-model.number="timingDraft[field.key]" type="number" inputmode="numeric" :min="timingLimits[field.key][0]" :max="timingLimits[field.key][1]" step="1" required :disabled="busy" @input="timingDirty = true"><span aria-hidden="true">ms</span></span></label></div><div class="timing-actions"><button class="primary" :disabled="busy || !timingDirty" type="submit">{{ t('applyTiming') }}</button></div></form>

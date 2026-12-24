@@ -6,6 +6,8 @@
  */
 import type { LanguagePreference } from './types';
 const en = {
+  displayMode: 'Display mode', auto: 'Follow system', light: 'Light', dark: 'Dark',
+  displayHelp: 'Applies to FocusMask controls only. Website colors stay unchanged.',
   language: 'Language', languageAuto: 'Follow browser', languageHelp: 'Chinese browser languages use simplified Chinese; all others use English.', currentPage: 'Current page', unsupportedTitle: 'This page cannot be modified', supportedHint: 'Open a website to get started', privacyNote: 'Local rules only.', cleanPopupHelp: 'Hide elements matched by saved rules.', mediaPopupHelp: 'Click or hover to reveal.', privacyPopupHelp: 'Temporarily reveal the page.',
   tagline: 'Make every page yours.', siteSettings: 'This website', clean: 'Hide elements', media: 'Blur media', privacy: 'Blur page',
   cleanHelp: 'Remove distractions with saved rules.', mediaHelp: 'Blur images and videos until you choose to view them.', privacyHelp: 'Blur the page with a temporary reveal when needed.',
@@ -33,6 +35,8 @@ const en = {
   revoked: 'Access has been revoked. Authorize this website again to apply its rules.', grant: 'Authorize again', close: 'Close',
 } as const;
 const zh: Record<keyof typeof en, string> = {
+  displayMode: '显示模式', auto: '自动跟随系统', light: '浅色', dark: '深色',
+  displayHelp: '仅调整 FocusMask 界面和网页内控件，不改变网站配色。',
   language: '界面语言', languageAuto: '跟随浏览器', languageHelp: '简中、繁中统一显示简体中文，其他语言显示英语。', currentPage: '当前页面', unsupportedTitle: '这个页面暂不支持', supportedHint: '打开网页即可开始', privacyNote: '规则仅存本地。', cleanPopupHelp: '隐藏已保存规则命中的元素。', mediaPopupHelp: '点击或悬停，按需临时查看。', privacyPopupHelp: '保持整页模糊，按需临时查看。',
   tagline: '让每个网页由你掌控。', siteSettings: '当前网站设置', clean: '元素过滤', media: '媒体模糊', privacy: '整页模糊',
   cleanHelp: '用已保存的规则隐藏干扰元素。', mediaHelp: '模糊图片和视频，按需临时查看。', privacyHelp: '保持整页模糊，需要时临时显示。',
